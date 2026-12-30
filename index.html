@@ -92,6 +92,25 @@
     .hbadge.bad{color:var(--red);border-color:var(--red)}
     .hbadge.dim{color:var(--muted)}
 
+    /* v3.7 — QUALITY SWITCH + NOTE BUTTON (bottom edge of the preview) */
+    #cam-opts{position:absolute;left:12px;right:12px;bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:5}
+    #q-switch{display:flex;flex-shrink:0;background:rgba(8,13,26,.75);border:1px solid var(--border);border-radius:20px;padding:3px}
+    #q-switch button{min-width:46px;min-height:34px;padding:0 9px;border:none;border-radius:17px;background:none;color:var(--text);font-family:var(--mono);font-size:10px;font-weight:700;cursor:pointer}
+    #q-switch button.on{background:var(--green);color:var(--bg)}
+    #note-btn{min-width:0;min-height:40px;padding:0 13px;border-radius:20px;background:rgba(8,13,26,.75);border:1px solid var(--border);color:var(--text);font-family:var(--mono);font-size:10px;font-weight:700;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #note-btn.set{border-color:var(--amber);color:var(--amber)}
+    #shoot-btn:disabled{opacity:.65}
+
+    /* v3.7 — NOTE SHEET for the next photo */
+    #note-sheet{display:none;position:fixed;left:0;right:0;bottom:0;z-index:1500;max-height:80vh;overflow-y:auto;padding:14px 16px 16px;background:var(--surface);border-top:1px solid var(--border);border-radius:18px 18px 0 0;box-shadow:0 -14px 40px rgba(0,0,0,.55)}
+    #note-sheet.on{display:block}
+    .ns-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:14px;font-weight:700}
+    .ns-lbl{font-size:11px;color:var(--muted);margin:12px 0 6px}
+    .ns-chips{display:flex;flex-wrap:wrap;gap:7px}
+    .ns-chip{min-height:36px;padding:0 13px;border-radius:18px;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-family:var(--mono);font-size:11px;cursor:pointer}
+    .ns-chip.on{border-color:var(--green);background:rgba(34,211,238,.16);color:var(--green)}
+    #note-sheet .tinput{max-width:none;font-size:16px}
+
     /* CAM CONTROLS */
     #cc{padding:10px 14px;background:var(--surface);border-top:1px solid var(--border);display:flex;gap:8px}
     .btn{flex:1;padding:11px;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;border:none;border-radius:var(--radius);cursor:pointer;transition:all .15s}
@@ -479,7 +498,7 @@
   <div id="about-box">
     <div id="about-x" onclick="closeAboutDirect()">✕</div>
     <div class="alogo">CROP<span>VIEW</span></div>
-    <div class="aver">Version 3.6 · Glass · 2026</div>
+    <div class="aver">Version 3.7 · 2026</div>
 
     <div class="asec">
       <h4>👨‍🔬 Developed By</h4>
@@ -508,6 +527,16 @@
         <span class="atag">GeoJSON</span>
         <span class="atag">IIT Bombay</span>
       </div>
+    </div>
+
+    <div class="asec">
+      <h4>📷 Photo quality</h4>
+      <p><b>STD</b> is the usual size and the default: small files, long surveys. <b>MED</b> is about 4 MP. <b>MAX</b> takes a full still photo with the phone's main camera; hold steady for a second or two while it saves. MAX photos can show a little more at the edges than the preview, and the footprint still describes the preview frame.</p>
+    </div>
+
+    <div class="asec">
+      <h4>🔘 Volume buttons</h4>
+      <p>In the CropView <b>Android app</b>: volume up takes the photo, volume down opens the note for the next photo. Browsers do not pass these buttons to web pages, so in the web version use the buttons on screen.</p>
     </div>
 
     <div class="asec">
@@ -553,7 +582,7 @@
 
   <!-- HEADER -->
 <div id="header">
-  <div class="logo">CROP<span>VIEW</span> <span style="color:var(--green)">v3.6</span><span class="proj" id="hproj">—</span></div>
+  <div class="logo">CROP<span>VIEW</span> <span style="color:var(--green)">v3.7</span><span class="proj" id="hproj">—</span></div>
   <div id="hdr-right">
     <span id="cap-badge">0 cap</span>
     <div id="gps-btn" onclick="openGPS()" style="font-family:var(--mono);font-size:10px;color:var(--muted);background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 10px;cursor:pointer;transition:all .2s">📡 GPS</div>
@@ -626,12 +655,23 @@
         <div class="hbadge dim" id="h-az">AZ —°</div>
         <div class="hbadge dim" id="h-src">SRC —</div>
         <div class="hbadge dim" id="h-acc">ACC —</div>
+        <div class="hbadge dim" id="h-cam">CAM —</div>
+      </div>
+
+      <!-- v3.7: photo quality + note for the next photo -->
+      <div id="cam-opts">
+        <div id="q-switch" role="group" aria-label="Photo quality">
+          <button data-q="std" onclick="setQuality('std')">STD</button>
+          <button data-q="med" onclick="setQuality('med')">MED</button>
+          <button data-q="max" onclick="setQuality('max')">MAX</button>
+        </div>
+        <button id="note-btn" onclick="toggleNote()">✎ NOTE</button>
       </div>
     </div>
 
     <div id="cc">
       <button class="btn bs" style="flex:.5" onclick="toggleCam()">⟳ FLIP</button>
-      <button class="btn bp" onclick="doCapture()">◉ CAPTURE</button>
+      <button class="btn bp" id="shoot-btn" onclick="doCapture()">◉ CAPTURE</button>
       <button class="btn bs" style="flex:.5" onclick="switchTab('map')">MAP →</button>
     </div>
   </div>
@@ -705,6 +745,16 @@
   </div>
 </div>
 
+<!-- v3.7: NOTE SHEET -->
+<div id="note-sheet" role="dialog" aria-label="Note for the next photo">
+  <div class="ns-top"><span>Note for the next photo</span><button class="ns-chip on" onclick="closeNote()">Done</button></div>
+  <input id="note-txt" class="tinput" type="text" maxlength="200" placeholder="Comment (this photo only)" autocomplete="off" oninput="updNoteBtn()" onkeydown="if(event.key==='Enter')closeNote()" />
+  <div class="ns-lbl">Tag · stays on until you change it</div>
+  <div class="ns-chips" id="note-tags"></div>
+  <div class="ns-lbl">Crop stage (optional) · stays on until you change it</div>
+  <div class="ns-chips" id="note-stages"></div>
+</div>
+
 <div id="toast"></div>
 <canvas id="snap" style="display:none"></canvas>
 
@@ -740,6 +790,7 @@ const S = {
   stage:null,
   caps:[],
   facing:'environment',stream:null,
+  quality:'std', camId:{}, noStill:false, shooting:null, tag:null,   // v3.7
   map:null,umark:null,fovL:null,rayL:null,coneL:null,capL:null,fpL:null,
   sat:false,tile:null,
   proj:{name:'',notes:'',t:''}
@@ -895,16 +946,112 @@ function startProject(){
   document.getElementById('hproj').textContent = S.proj.name;
   startCamera(); initMap(); loadCaps(); updData();
   setDot('active');
+  updQuality(); renderNote();
   toast('Session: '+S.proj.name,'ok');
 }
 
 /* ── CAMERA ── */
+/* v3.7 photo quality.
+     std  1080p preview frame, exactly as before v3.7 (default)
+     med  1440p preview frame
+     max  a real still from the sensor (ImageCapture, Android Chrome/WebView);
+          where that is missing or fails, a 4K preview frame instead
+   A phone has several rear lenses, and asking for a big size could make the
+   browser pick another one (ultra-wide), which would silently make hfov and
+   every footprint wrong. So the std request chooses the lens, and the other
+   levels ask for that same lens by id. */
+const APP_V='3.7.0';
+const QUAL={
+  std:{w:1920,h:1080,jpg:.85,say:'Standard quality'},
+  med:{w:2560,h:1440,jpg:.9, say:'Medium quality'},
+  max:{w:3840,h:2160,jpg:.92,say:'Highest quality: hold steady after each shot'}
+};
+try{ const q=localStorage.getItem('cv-quality'); if(QUAL[q]) S.quality=q; }catch(e){}
+const usesStill=()=>S.quality==='max' && !S.noStill && typeof ImageCapture!=='undefined';
+let camSeq=0;
+async function openCam(q,id){
+  const v={width:{ideal:q.w},height:{ideal:q.h}};
+  if(id) v.deviceId={exact:id}; else v.facingMode=S.facing;
+  return navigator.mediaDevices.getUserMedia({video:v});
+}
 async function startCamera(){
+  const seq=++camSeq, facing=S.facing;
+  const stop=st=>st&&st.getTracks().forEach(t=>t.stop());
   try{
-    if(S.stream) S.stream.getTracks().forEach(t=>t.stop());
-    S.stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:S.facing,width:{ideal:1920},height:{ideal:1080}}});
-    document.getElementById('video').srcObject = S.stream;
-  }catch(e){toast('Camera: '+e.message,'err');}
+    stop(S.stream); S.stream=null;
+    // with real stills the preview can stay light: less heat, less battery
+    const q=usesStill()?QUAL.std:QUAL[S.quality];
+    let st=null;
+    if(q!==QUAL.std && S.camId[facing]){
+      try{ st=await openCam(q,S.camId[facing]); }catch(e){ console.warn('camera by id failed',e); }
+    }
+    if(!st){
+      st=await openCam(QUAL.std);
+      const id=st.getVideoTracks()[0].getSettings().deviceId;
+      if(id) S.camId[facing]=id;
+      if(q!==QUAL.std && id && seq===camSeq){
+        stop(st);
+        try{ st=await openCam(q,id); }catch(e){ st=await openCam(QUAL.std); }
+      }
+    }
+    if(seq!==camSeq){ stop(st); return; }        // a newer request took over
+    S.stream=st;
+    document.getElementById('video').srcObject=st;
+    updCamBadge();
+  }catch(e){ if(seq===camSeq) toast('Camera: '+e.message,'err'); }
+}
+function setQuality(q){
+  if(!QUAL[q]||q===S.quality) return;
+  if(S.shooting){ toast('Saving the last photo…'); return; }
+  S.quality=q;
+  try{ localStorage.setItem('cv-quality',q); }catch(e){}
+  updQuality(); startCamera(); toast(QUAL[q].say,'ok');
+}
+function updQuality(){
+  document.querySelectorAll('#q-switch button').forEach(b=>{
+    const on=b.dataset.q===S.quality; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on);
+  });
+}
+async function updCamBadge(){
+  const el=document.getElementById('h-cam'), v=document.getElementById('video'), track=S.stream&&S.stream.getVideoTracks()[0];
+  let t=v.videoWidth?v.videoWidth+'×'+v.videoHeight:'—';
+  if(usesStill()&&track){
+    const o=await stillSize(track);
+    if(!usesStill()||!S.stream||S.stream.getVideoTracks()[0]!==track) return;
+    t=o.imageWidth?(o.imageWidth*o.imageHeight/1e6).toFixed(0)+' MP PHOTO':'FULL PHOTO';
+  }
+  el.textContent='CAM '+t;
+}
+['loadedmetadata','resize'].forEach(n=>document.getElementById('video').addEventListener(n,updCamBadge));
+
+/* Largest still the lens offers. Cached per track. */
+const stillCache=new WeakMap();
+async function stillSize(track){
+  if(stillCache.has(track)) return stillCache.get(track);
+  const o={};
+  try{
+    const c=await new ImageCapture(track).getPhotoCapabilities();
+    if(c.imageWidth&&c.imageWidth.max&&c.imageHeight&&c.imageHeight.max){ o.imageWidth=c.imageWidth.max; o.imageHeight=c.imageHeight.max; }
+    if(c.fillLightMode&&c.fillLightMode.includes('off')) o.fillLightMode='off';
+  }catch(e){}
+  stillCache.set(track,o);
+  return o;
+}
+async function takeStill(track){
+  const o=await stillSize(track);
+  let tm; const late=new Promise((_,no)=>{ tm=setTimeout(()=>no(new Error('timeout')),8000); });
+  try{
+    const blob=await Promise.race([new ImageCapture(track).takePhoto(o),late]);
+    const bm=await createImageBitmap(blob);        // also proves the file is readable
+    const res={blob,w:bm.width,h:bm.height};
+    if(blob.type!=='image/jpeg'){                  // files are named .jpg, so make sure they are
+      const c=document.createElement('canvas'); c.width=bm.width; c.height=bm.height;
+      c.getContext('2d').drawImage(bm,0,0);
+      res.blob=await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('encode failed')),'image/jpeg',QUAL.max.jpg));
+    }
+    bm.close();
+    return res;
+  }finally{ clearTimeout(tm); }
 }
 function toggleCam(){S.facing=S.facing==='environment'?'user':'environment';startCamera();}
 
@@ -1336,30 +1483,119 @@ function doCapture(){
   if(!S.lat||!S.lon){toast('No GPS fix yet','err');return;}
   if(S.acc>30){toast('GPS too weak (±'+S.acc.toFixed(0)+'m) — move to open sky','err');return;}
   if(S.acc>GPS_LOCK_THR) toast('Weak GPS ±'+S.acc.toFixed(0)+'m — accuracy may be low','');
+  if(S.shooting){toast('Hold on, saving the last photo…');return;}
   const vid=document.getElementById('video'), cv=document.getElementById('snap');
+  const fp=calcFP(), poly=calcPoly();
+  if(!fp) { toast('Camera is above the horizon — tilt down before capturing','err'); return; }
   cv.width=vid.videoWidth||640; cv.height=vid.videoHeight||480;
   cv.getContext('2d').drawImage(vid,0,0);
   const now=new Date();
   const ts=now.toISOString().replace(/[-:T]/g,'').split('.')[0];
   const la=S.lat.toFixed(5).replace('.','p'), lo=S.lon.toFixed(5).replace('.','p');
-  const nm=`${S.proj.name}_CV-${Date.now()}_${ts}_${la}_${lo}`;
-  const thumb=cv.toDataURL('image/jpeg',.4), full=cv.toDataURL('image/jpeg',.85);
+  const nm=`${S.proj.name}_CV-${now.getTime()}_${ts}_${la}_${lo}`;
+  const q=S.quality, jpg=cv.toDataURL('image/jpeg',QUAL[q].jpg);
+  // Big photos are kept as Blobs, not text: far less memory over a long survey.
+  const full=q==='std'?jpg:dataURLtoBlob(jpg);
+  const thumb=makeThumb(cv);
   const sl=document.createElement('div');sl.className='scanl';
   document.getElementById('vcont').appendChild(sl);setTimeout(()=>sl.remove(),700);
-  const fp=calcFP(), poly=calcPoly();
-  if(!fp) { toast('Camera is above the horizon — tilt down before capturing','err'); return; }
   if(S.signalState==='LOST') toast('No compass fix — heading for this shot is unreliable','err');
   const tb = travelBearing();
   const rel = tb===null ? null : Math.round(((S.heading - tb + 540) % 360) - 180);
-  const cap={id:'CV-'+Date.now(),imgName:nm,timestamp:now.toISOString(),project:S.proj.name,
+  const note=document.getElementById('note-txt');
+  const cap={id:'CV-'+now.getTime(),imgName:nm,timestamp:now.toISOString(),project:S.proj.name,
     lat:S.lat,lon:S.lon,altitude:S.alt,accuracy:S.acc,az:Math.round(S.heading),
     headingSrc:S.headingSrc,tilt:S.tilt,camH:S.camH,fov:S.fov,
     travelBrg: tb===null ? null : Math.round(tb), lookRel: rel, lookSide: lookSide(rel),
-    stage:S.stage,fp:fp?{w:fp.w,d:fp.d,farCapped:!!fp.farCapped}:null,poly,thumb,full};
+    stage:S.stage,tag:S.tag,comment:note.value.trim()||null,
+    quality:q,imgW:cv.width,imgH:cv.height,imgSrc:'frame',
+    fp:fp?{w:fp.w,d:fp.d,farCapped:!!fp.farCapped}:null,poly,thumb,full};
+  note.value=''; updNoteBtn();                     // the comment belongs to this photo only
+  // The frame seen at the tap is saved first, so a photo is never lost; at MAX
+  // the full still replaces it a moment later. Sensor values are from the tap.
   S.caps.unshift(cap); saveCaps(); pinOnMap(cap); rendList();
   document.getElementById('cap-badge').textContent=S.caps.length+' cap';
-  toast('Saved: '+nm.substring(0,28)+'…','ok');
+  if(usesStill()&&S.stream) S.shooting=upgradeToStill(cap,S.stream.getVideoTracks()[0]);
+  else toast('Saved: '+nm.substring(0,28)+'…','ok');
 }
+let stillFails=0;
+async function upgradeToStill(cap,track){
+  const btn=document.getElementById('shoot-btn');
+  btn.disabled=true; btn.textContent='HOLD STEADY…';
+  try{
+    const r=await takeStill(track);
+    cap.full=r.blob; cap.imgW=r.w; cap.imgH=r.h; cap.imgSrc='still';
+    cap.rev=(cap.rev||0)+1;                        // tells the Android app to rewrite the file
+    stillFails=0; saveCaps();
+    toast('Saved: '+(r.w*r.h/1e6).toFixed(1)+' MP photo','ok');
+  }catch(e){
+    console.warn('takePhoto failed',e);
+    stillFails++;
+    toast('Full photo failed, saved the preview frame instead','err');
+  }finally{
+    S.shooting=null; btn.disabled=false; btn.textContent='◉ CAPTURE';
+    // Two failures in a row: this phone can't do stills, use 4K frames from now on.
+    if(stillFails>=2&&!S.noStill){ S.noStill=true; startCamera(); }
+    else if(track.readyState==='ended'&&S.stream&&S.stream.getVideoTracks()[0]===track) startCamera();
+  }
+}
+function dataURLtoBlob(d){
+  const b=atob(d.split(',')[1]), u=new Uint8Array(b.length);
+  for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i);
+  return new Blob([u],{type:'image/jpeg'});
+}
+/* List thumbnails go to localStorage (~5 MB in total), so keep them small. */
+function makeThumb(src){
+  const k=Math.min(1,240/Math.max(src.width,src.height)), t=document.createElement('canvas');
+  t.width=Math.max(1,Math.round(src.width*k)); t.height=Math.max(1,Math.round(src.height*k));
+  t.getContext('2d').drawImage(src,0,0,t.width,t.height);
+  return t.toDataURL('image/jpeg',.6);
+}
+
+/* ── NOTE FOR THE NEXT PHOTO (v3.7) ── */
+const TAGS=['Crop','Soil','Water','Pest / disease','Damage','Road / access','Other'];
+const KC=['Kc¹ Initial','Kc² Development','Kc³ Mid-season','Kc⁴ Late-season'];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function renderNote(){
+  document.getElementById('note-tags').innerHTML=TAGS.map((t,i)=>`<button class="ns-chip${S.tag===t?' on':''}" aria-pressed="${S.tag===t}" onclick="pickTag(${i})">${t}</button>`).join('');
+  document.getElementById('note-stages').innerHTML=KC.map((t,i)=>`<button class="ns-chip${S.stage===i+1?' on':''}" aria-pressed="${S.stage===i+1}" onclick="noteStage(${i+1})">${t}</button>`).join('');
+  updNoteBtn();
+}
+function pickTag(i){ S.tag=S.tag===TAGS[i]?null:TAGS[i]; renderNote(); }
+function noteStage(n){
+  S.stage=S.stage===n?null:n;
+  document.querySelectorAll('.kcs').forEach(e=>e.classList.toggle('on',parseInt(e.dataset.s)===S.stage));
+  renderNote();
+}
+function updNoteBtn(){
+  const txt=document.getElementById('note-txt').value.trim(), b=document.getElementById('note-btn');
+  const parts=[S.tag, S.stage?KC[S.stage-1].split(' ')[0]:null, txt?'“'+txt+'”':null].filter(Boolean);
+  b.textContent='✎ '+(parts.join(' · ')||'NOTE'); b.classList.toggle('set',parts.length>0);
+}
+const noteOpen=()=>document.getElementById('note-sheet').classList.contains('on');
+function openNote(){ renderNote(); document.getElementById('note-sheet').classList.add('on'); }
+function closeNote(){ document.getElementById('note-txt').blur(); document.getElementById('note-sheet').classList.remove('on'); updNoteBtn(); }
+function toggleNote(){ noteOpen()?closeNote():openNote(); }
+
+/* ── VOLUME BUTTONS (v3.7) ──
+   The Android app sends these from MainActivity through cv-native.js. Browsers
+   on phones keep the volume keys for themselves; the keydown listener only
+   helps on the few devices that do pass them on. */
+const onCaptureScreen=()=>!!S.proj.name
+  && !document.querySelector('#perm.on,#proj-screen.on,#about-ov.on,#gps-ov.on')
+  && document.getElementById('camera-panel').classList.contains('active');
+let lastVol=0;
+function volumeKey(dir){
+  if(!onCaptureScreen()) return false;
+  const t=Date.now(); if(t-lastVol<350) return true;
+  lastVol=t;
+  if(dir==='up'){ if(noteOpen()) closeNote(); doCapture(); } else toggleNote();
+  return true;
+}
+document.addEventListener('keydown',e=>{
+  const m=/^(?:Audio)?Volume(Up|Down)$/.exec(e.key); if(!m) return;
+  if(onCaptureScreen()){ e.preventDefault(); if(!e.repeat) volumeKey(m[1].toLowerCase()); }
+});
 
 function pinOnMap(c){
   if(!S.map) return;
@@ -1396,6 +1632,7 @@ function rendList(){
           ${new Date(c.timestamp).toLocaleString()}<br/>
           ${c.lat.toFixed(5)}, ${c.lon.toFixed(5)}<br/>
           AZ:${c.az}° · Tilt:${c.tilt}° · Kc:${c.stage?'Stage '+c.stage:'—'}<br/>
+          ${c.tag||c.comment?`<span style="color:var(--amber);overflow-wrap:anywhere">✎ ${esc([c.tag,c.comment].filter(Boolean).join(' · '))}</span><br/>`:''}
           <span style="color:var(--green);font-size:10px">${c.imgName||c.id}</span>
         </div>
         <div class="cact">
@@ -1407,13 +1644,18 @@ function rendList(){
     </div>`).join('');
 }
 function jumpMap(i){const c=S.caps[i];switchTab('map');setTimeout(()=>S.map.setView([c.lat,c.lon],18),100);}
-function dlCap(i){const c=S.caps[i],a=document.createElement('a');a.href=c.full;a.download=(c.imgName||c.id)+'.jpg';a.click();}
+function dlCap(i){
+  const c=S.caps[i]; if(!c.full){toast('This photo is no longer in memory','err');return;}
+  if(typeof c.full!=='string'){ dlBlob(c.full,(c.imgName||c.id)+'.jpg','image/jpeg'); return; }
+  const a=document.createElement('a');a.href=c.full;a.download=(c.imgName||c.id)+'.jpg';a.click();
+}
 function delCap(i){S.caps.splice(i,1);saveCaps();rendList();toast('Deleted');}
 
 /* ── KC ── */
 function pickStage(n){
   S.stage=n;
   document.querySelectorAll('.kcs').forEach(e=>e.classList.toggle('on',parseInt(e.dataset.s)===n));
+  renderNote();
   toast('Kc Stage '+n+' selected','ok');
 }
 
@@ -1421,10 +1663,15 @@ function pickStage(n){
 async function doZIP(){
   if(!S.caps.length){toast('No captures','err');return;}
   if(typeof JSZip==='undefined'){toast('JSZip not ready','err');return;}
+  if(S.shooting) await S.shooting;                 // let the last MAX photo finish
   toast('Building ZIP…');
   const zip=new JSZip(), pn=S.proj.name||'CropView';
   const imgs=zip.folder('images'), data=zip.folder('data');
-  S.caps.forEach(c=>{if(c.full){const b=c.full.split(',')[1];imgs.file((c.imgName||c.id)+'.jpg',b,{base64:true});}});
+  S.caps.forEach(c=>{                              // JPEGs are already compressed: store as is
+    if(!c.full) return;
+    const f=(c.imgName||c.id)+'.jpg', isB64=typeof c.full==='string';
+    imgs.file(f,isB64?c.full.split(',')[1]:c.full,{base64:isB64,compression:'STORE'});
+  });
   data.file(pn+'_captures_points.geojson',JSON.stringify(buildGJ(),null,2));
   data.file(pn+'_captures_footprints.geojson',JSON.stringify(buildFootprintsGJ(),null,2));
   data.file(pn+'_captures.csv',buildCSV());
@@ -1441,6 +1688,12 @@ async function doZIP(){
     '           footprints GeoJSON (FOV ground polygons — use for satellite pixel sampling)',
     '           CSV of all captures',
     '',
+    'tag, comment   → your note for that photo (empty = none given)',
+    'photo_quality  → std / med / max; photo_width_px and photo_height_px give the real size',
+    'photo_source   → frame = the preview picture; still = a full photo from the camera sensor.',
+    '                 A still can show a little more at the edges than the preview;',
+    '                 hfov_deg and the footprint describe the preview frame.',
+    '',
     'Developed by Somdeep Kundu',
     'RuDRA Lab · C-TARA · IIT Bombay',
     'RGSTC Maharashtra Government Project',
@@ -1456,7 +1709,7 @@ async function doZIP(){
 
 function buildGJ(){
   return{type:'FeatureCollection',
-    metadata:{app:'CropView L1',version:'3.4.0',release:'LTR',project:S.proj.name,notes:S.proj.notes,exported:new Date().toISOString(),captures:S.caps.length},
+    metadata:{app:'CropView L1',version:APP_V,release:'LTR',project:S.proj.name,notes:S.proj.notes,exported:new Date().toISOString(),captures:S.caps.length},
     features:S.caps.map(c=>({type:'Feature',
       geometry:{type:'Point',coordinates:[c.lon,c.lat,c.altitude||0]},
       properties:{id:c.id,imgName:(c.imgName||c.id)+'.jpg',timestamp:c.timestamp,project:c.project,
@@ -1465,12 +1718,16 @@ function buildGJ(){
         hfov_deg:c.fov,gps_accuracy_m:c.accuracy,kc_stage:c.stage,
         footprint_width_m:c.fp?.w||null,footprint_depth_m:c.fp?.d||null,
         footprint_far_capped:c.fp?.farCapped??null,
-        travel_bearing_deg:c.travelBrg??null,look_rel_travel_deg:c.lookRel??null,look_side:c.lookSide??null},
+        travel_bearing_deg:c.travelBrg??null,look_rel_travel_deg:c.lookRel??null,look_side:c.lookSide??null,
+        tag:c.tag||null,comment:c.comment||null,
+        photo_quality:c.quality||'std',photo_width_px:c.imgW||null,photo_height_px:c.imgH||null,photo_source:c.imgSrc||'frame'},
       ...(c.poly?{fov_polygon:{type:'Polygon',coordinates:[c.poly]}}:{})}))};
 }
 function buildCSV(){
-  const h=['id','imgName','timestamp','project','lat','lon','altitude','accuracy_m','azimuth_deg','tilt_deg_from_nadir','camera_height_m','hfov_deg','kc_stage','fp_w_m','fp_d_m','heading_source','travel_bearing_deg','look_side'];
-  const r=S.caps.map(c=>[c.id,(c.imgName||c.id)+'.jpg',c.timestamp,c.project,c.lat,c.lon,c.altitude||'',c.accuracy||'',c.az,c.tilt,c.camH??'',c.fov,c.stage||'',c.fp?.w||'',c.fp?.d||'',c.headingSrc||'',c.travelBrg??'',c.lookSide||'']);
+  const h=['id','imgName','timestamp','project','lat','lon','altitude','accuracy_m','azimuth_deg','tilt_deg_from_nadir','camera_height_m','hfov_deg','kc_stage','fp_w_m','fp_d_m','heading_source','travel_bearing_deg','look_side','tag','comment','photo_quality','photo_width_px','photo_height_px','photo_source'];
+  // free text: quote it, and stop spreadsheets reading it as a formula
+  const txt=t=>t?'"'+String(t).replace(/^([=+\-@\t\r])/,"'$1").replace(/"/g,'""')+'"':'';
+  const r=S.caps.map(c=>[c.id,(c.imgName||c.id)+'.jpg',c.timestamp,c.project,c.lat,c.lon,c.altitude||'',c.accuracy||'',c.az,c.tilt,c.camH??'',c.fov,c.stage||'',c.fp?.w||'',c.fp?.d||'',c.headingSrc||'',c.travelBrg??'',c.lookSide||'',txt(c.tag),txt(c.comment),c.quality||'std',c.imgW||'',c.imgH||'',c.imgSrc||'frame']);
   return[h,...r].map(x=>x.join(',')).join('\n');
 }
 function buildFootprintsGJ(){
@@ -1491,10 +1748,12 @@ function buildFootprintsGJ(){
         footprint_far_capped:c.fp?.farCapped??null,
         travel_bearing_deg:c.travelBrg??null, look_rel_travel_deg:c.lookRel??null, look_side:c.lookSide??null,
         capture_lat:c.lat, capture_lon:c.lon,
+        tag:c.tag||null,comment:c.comment||null,
+        photo_quality:c.quality||'std',photo_width_px:c.imgW||null,photo_height_px:c.imgH||null,photo_source:c.imgSrc||'frame',
       }
     }));
   return{type:'FeatureCollection',
-    metadata:{app:'CropView L1',version:'3.4.0',release:'LTR',project:S.proj.name,
+    metadata:{app:'CropView L1',version:APP_V,release:'LTR',project:S.proj.name,
       description:'FOV ground footprint polygons for all captures. Use for satellite pixel sampling in Layer 2.',
       exported:new Date().toISOString(),total:features.length},
     features};
@@ -1644,6 +1903,7 @@ function closeAbout(e){if(e.target===document.getElementById('about-ov'))closeAb
 
 /* ── HELPERS ── */
 function switchTab(n){
+  if(n!=='camera'&&noteOpen()) closeNote();
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===n));
   document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===n+'-panel'));
   if(n==='map'&&S.map){setTimeout(()=>{S.map.invalidateSize();if(S.lat)centerMe();},50);}
