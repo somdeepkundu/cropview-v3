@@ -2,6 +2,15 @@
 
 Notable changes to CropView. The capture app (`index.html`, version in `package.json`) and the Data Explorer (`cropview-viewer-v2.html`) are versioned separately.
 
+## CropView Lab 0.1.0 (trial) — 2026-12-30
+
+### Added
+- `lab/`: a separate trial page for canopy measurements on an ordinary phone. The capture app is unchanged.
+- Green cover (camera straight down), leaf area index at 57.5° (from above a green crop, or from below trees) and plant height (two aims).
+- Each result shows the counted pixels beside the photo, with a slider to correct the threshold. Optional reference value per reading, for comparison with a ruler or canopy analyser.
+- Readings and photos are kept on the phone, grouped by plot, and exported as ZIP (CSV, GeoJSON, photos, check images). Works offline.
+- `scripts/test-lab-core.cjs`: checks the maths against images with a known answer.
+
 ## Capture app v3.7 — 2026-12-30
 
 ### Added

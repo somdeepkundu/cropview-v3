@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>CropView Lab · canopy trial</title>
+<meta name="description" content="Trial tool: green cover, leaf area index and plant height from an ordinary phone." />
+<meta name="theme-color" content="#080d1a" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="../icons/icon-192.png" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header>
+  <div><b>CROP<span>VIEW</span> LAB</b><small>Trial 0.1 · values not yet field-checked</small></div>
+  <button id="list-btn" class="pill">Readings <b id="count">0</b></button>
+</header>
+
+<nav id="modes" aria-label="Measurement"></nav>
+
+<main>
+  <video id="video" autoplay playsinline muted></video>
+  <div id="box" hidden></div>
+  <div id="cross" hidden></div>
+  <div id="how"></div>
+  <div id="level"><b id="deg">–°</b><span id="aim"></span></div>
+  <div id="gps">GPS –</div>
+</main>
+
+<footer>
+  <label id="h-wrap" hidden>Camera height above ground (m)
+    <input id="camh" type="number" inputmode="decimal" min="0.2" max="10" step="0.01" value="1.5" /></label>
+  <button id="shoot" class="big">Measure</button>
+</footer>
+
+<section id="start" class="sheet full">
+  <h1>CropView Lab</h1>
+  <p>Measure a canopy with your phone's camera and tilt sensor:</p>
+  <ul>
+    <li><b>Green cover</b>, in percent</li>
+    <li><b>Leaf area index</b>, from above a crop or from under trees</li>
+    <li><b>Plant height</b>, from two aims</li>
+  </ul>
+  <p class="warn">This is a trial. Take a few reference readings with a ruler or a canopy analyser before using the numbers in your work.</p>
+  <button id="go" class="big">Allow camera and sensors</button>
+  <a href="../">Back to CropView</a>
+</section>
+
+<section id="result" class="sheet" hidden>
+  <div class="val"><b id="r-val"></b><span id="r-sub"></span></div>
+  <canvas id="r-img"></canvas>
+  <div id="r-adjust">
+    <p id="r-check"></p>
+    <label>Adjust if the coloured area is wrong <input id="thr" type="range" /></label>
+  </div>
+  <div class="two">
+    <label>Plot name <input id="plot" maxlength="40" placeholder="e.g. Plot 3" autocomplete="off" /></label>
+    <label>Reference value <input id="ref" type="number" inputmode="decimal" step="any" placeholder="optional" /></label>
+  </div>
+  <label>Note <input id="note" maxlength="200" placeholder="crop, light, anything odd" autocomplete="off" /></label>
+  <div class="two"><button id="discard" class="big ghost">Retake</button><button id="save" class="big">Save</button></div>
+</section>
+
+<section id="list" class="sheet full" hidden>
+  <div class="row"><h1>Readings</h1><button id="list-x" class="pill">Close</button></div>
+  <div id="groups"></div>
+  <div class="two"><button id="export" class="big">Export ZIP</button><button id="clear" class="big ghost">Delete all</button></div>
+</section>
+
+<div id="toast" role="status"></div>
+<script src="vendor/sensor-core.js"></script>
+<script src="vendor/jszip.min.js"></script>
+<script src="lab-core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

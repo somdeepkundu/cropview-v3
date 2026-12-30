@@ -13,4 +13,5 @@ A free, open-source, single-file PWA for field researchers and agronomists. Poin
 * **[CropView 3S · Swarnakhali field edition](https://somdeepkundu.github.io/cropview-v3/users/saikat/)** — tagged field capture for Saikat (Bengali date, offline)
 * **[Powai Lake Survey](https://somdeepkundu.github.io/cropview-v3/users/tanmay/)** — shoot-spot scouting for Tanmay at Powai Lake (offline)
 * **[Shevga · moringa trees of IIT Bombay](https://somdeepkundu.github.io/cropview-v3/users/priyanka/)** — tree-by-tree moringa geotagging for Priyanka (tag QR, three position methods, leaf state per visit, offline)
+* **[CropView Lab (trial)](https://somdeepkundu.github.io/cropview-v3/lab/)** — green cover, leaf area index and plant height from a phone photo (offline)
 * **[Open Data Explorer](https://somdeepkundu.github.io/cropview-v3/cropview-viewer-v2.html)** —  map, browse and annotate an exported ZIP
