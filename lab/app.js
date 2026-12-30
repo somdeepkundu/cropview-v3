@@ -1,6 +1,6 @@
 /* CropView Lab: screens, camera, sensors, storage and export. Maths is in lab-core.js. */
 'use strict';
-const VERSION = '0.1.0', $ = id => document.getElementById(id), L = LabCore, F = FieldSensors;
+const VERSION = '3.8.0-beta', $ = id => document.getElementById(id), L = LabCore, F = FieldSensors;
 const FOV_LONG = 65;                          // assumed view along the photo's long side, as in CropView
 
 const MODES = {
@@ -167,7 +167,7 @@ $('export').onclick = async () => { const b = $('export'); b.disabled = true; b.
     z.file('readings.csv', [COLS.map(c => c[0]).join(','), ...S.recs.map(r => COLS.map(c => F.csvCell(c[1](r))).join(','))].join('\n'), { compression: 'DEFLATE' });
     z.file('readings.geojson', JSON.stringify({ type: 'FeatureCollection', features: S.recs.map(r => ({ type: 'Feature', geometry: r.lat === null ? null : { type: 'Point', coordinates: [r.lon, r.lat] }, properties: Object.fromEntries(COLS.map(c => [c[0], c[1](r)])) })) }, null, 1));
     S.recs.forEach(r => { z.file(`photos/${r.id}.jpg`, r.photo, opt); if (r.mask) z.file(`checks/${r.id}.png`, r.mask, opt); });
-    z.file('README.txt', ['CropView Lab ' + VERSION + ' (trial, values not yet field-checked)', 'Exported ' + new Date().toISOString(), 'Phone: ' + navigator.userAgent, '',
+    z.file('README.txt', ['CropView Lab ' + VERSION + ' (values not yet field-checked)', 'Exported ' + new Date().toISOString(), 'Phone: ' + navigator.userAgent, '',
       'photos/  full photo of each reading', 'checks/  measured box beside the green or sky pixels that were counted', '', 'Columns in readings.csv', ...COLS.map(c => '  ' + c[0] + ': ' + c[2]), '',
       'Method', '  Green: excess green (2g-r-b)/(r+g+b) with an Otsu threshold kept between 0.05 and 0.15.', '  Sky: blue channel with an Otsu threshold.',
       '  LAI = -ln(gap) * cos(view angle) / 0.5, near 57.5 degrees from vertical.', '  Effective LAI: leaves assumed randomly spread, so row crops and clumped canopies read low.', '  From above it counts green leaves only. From below it also counts stems and branches.',
