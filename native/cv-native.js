@@ -6,11 +6,13 @@
  * 2. Photos: the web build keeps full-res images only in memory (saveCaps stores
  *    full:null), so they are lost if the app is closed. Here each full image is
  *    also written to app storage and reloaded on start.
+ * 3. Volume buttons: up = capture, down = note for the next photo, only while the
+ *    capture screen is open (MainActivity.java → VolumeKeysPlugin → volumeKey()).
  */
 (function () {
   const Cap = window.Capacitor;
   if (!Cap || !Cap.isNativePlatform || !Cap.isNativePlatform()) return;
-  const { Filesystem, Share } = Cap.Plugins;
+  const { Filesystem, Share, VolumeKeys } = Cap.Plugins;
   const DATA = 'DATA', CACHE = 'CACHE', DIR = 'captures';
 
   const blobToB64 = (blob) => new Promise((res, rej) => {
@@ -56,25 +58,31 @@
   /* ── 2. Persist full-resolution photos ── */
   const fileName = (c) => DIR + '/' + String(c.imgName || c.id).replace(/[\\/:*?"<>|]/g, '_') + '.jpg';
 
+  // A MAX photo is saved twice: the tap frame first, then the full still (rev goes up).
+  const needsWrite = (c) => c.full && (!c.file || (c.fileRev || 0) !== (c.rev || 0));
+  const toB64 = (full) => (typeof full === 'string' ? full.split(',')[1] : blobToB64(full));
+
   const origSave = window.saveCaps;
   let writing = false;
   window.saveCaps = function () {
     origSave();                                    // metadata → localStorage, as before
     if (writing) return;
-    const todo = S.caps.filter((c) => c.full && !c.file);
+    const todo = S.caps.filter(needsWrite);
     if (!todo.length) return;
     writing = true;
+    let failed = false;
     (async () => {
       for (const c of todo) {
         try {
           const path = fileName(c);
-          await Filesystem.writeFile({ path, data: c.full.split(',')[1], directory: DATA, recursive: true });
-          c.file = path;
-        } catch (e) { console.error('photo save failed', e); }
+          const rev = c.rev || 0;
+          await Filesystem.writeFile({ path, data: await toB64(c.full), directory: DATA, recursive: true });
+          c.file = path; c.fileRev = rev;
+        } catch (e) { failed = true; console.error('photo save failed', e); }
       }
       writing = false;
       origSave();                                  // store the file paths too
-      if (S.caps.some((c) => c.full && !c.file)) window.saveCaps(); // captured while writing
+      if (!failed && S.caps.some(needsWrite)) window.saveCaps(); // captured while writing
     })();
   };
 
@@ -87,11 +95,25 @@
         if (c.file && !c.full) {
           try {
             const r = await Filesystem.readFile({ path: c.file, directory: DATA });
-            c.full = 'data:image/jpeg;base64,' + r.data; n++;
+            const url = 'data:image/jpeg;base64,' + r.data;
+            c.full = (c.quality || 'std') === 'std' ? url : dataURLtoBlob(url); n++;
           } catch (e) { console.warn('missing photo', c.file); }
         }
       }
       if (n && typeof rendList === 'function') rendList();
     })();
   };
+
+  /* ── 3. Volume buttons ── */
+  if (VolumeKeys) {
+    // Only take the keys over while the capture screen is showing; elsewhere
+    // they change the volume as usual.
+    const sync = () => VolumeKeys.setActive({ active: onCaptureScreen() }).catch((e) => console.warn(e));
+    for (const fn of ['switchTab', 'startProject', 'openAbout', 'closeAboutDirect', 'openGPS', 'closeGPSDirect']) {
+      const orig = window[fn];
+      window[fn] = function (...a) { const r = orig.apply(this, a); sync(); return r; };
+    }
+    VolumeKeys.addListener('volumeKey', (e) => volumeKey(e.key));
+    sync();
+  }
 })();

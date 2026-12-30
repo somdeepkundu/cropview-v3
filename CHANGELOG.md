@@ -2,6 +2,18 @@
 
 Notable changes to CropView. The capture app (`index.html`, version in `package.json`) and the Data Explorer (`cropview-viewer-v2.html`) are versioned separately.
 
+## Capture app v3.7 — 2026-12-30
+
+### Added
+- Photo quality switch on the capture screen: STD (as before, the default), MED (1440p) and MAX (a full still from the camera sensor, or a 4K frame where the browser has no still capture). The choice is remembered on the phone. All three use the same lens, so the field of view stays comparable.
+- Note for the next photo: comment, tag and crop stage. The comment is used once; tag and stage stay until changed.
+- Android app: volume up takes the photo, volume down opens the note. Only on the capture screen; elsewhere the buttons change the volume. Browsers do not pass these buttons to web pages.
+- Export fields `tag`, `comment`, `photo_quality`, `photo_width_px`, `photo_height_px`, `photo_source` (added at the end of the CSV).
+
+### Changed
+- List thumbnails are smaller, so phone storage no longer fills after a few dozen photos.
+- JPEGs are stored in the ZIP without a second compression, which makes export faster.
+
 ## Link previews — 2026-10-27
 
 ### Added
