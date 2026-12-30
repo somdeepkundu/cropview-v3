@@ -1,6 +1,6 @@
 {
   "name": "cropview-v3",
-  "version": "3.7.0",
+  "version": "3.8.0-beta",
   "private": true,
   "description": "CropView v3 — geo-tagged field crop capture. Web (GitHub Pages) + Android (Capacitor) from one index.html",
   "main": "index.html",

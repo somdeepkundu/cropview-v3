@@ -392,6 +392,7 @@
   </div>
 
   <a href="https://somdeepkundu.github.io/cropview-v3/cropview-viewer-v2.html" target="_blank" rel="noopener" style="display:inline-block;margin-top:2px;font-family:var(--mono);font-size:11px;color:var(--green);text-decoration:none;border:1px solid var(--green2);border-radius:20px;padding:8px 18px;background:var(--surface2)">🗺️ Open Data Explorer ↗</a>
+  <a href="https://somdeepkundu.github.io/cropview-v3/lab/" target="_blank" rel="noopener" style="display:inline-block;margin-top:2px;font-family:var(--mono);font-size:11px;color:var(--amber);text-decoration:none;border:1px solid var(--amber);border-radius:20px;padding:8px 18px;background:var(--surface2)">🧪 Open CropView Lab (beta) ↗</a>
 </div>
 
 <!-- PROJECT SCREEN -->
@@ -498,7 +499,7 @@
   <div id="about-box">
     <div id="about-x" onclick="closeAboutDirect()">✕</div>
     <div class="alogo">CROP<span>VIEW</span></div>
-    <div class="aver">Version 3.7 · 2026</div>
+    <div class="aver">Version 3.8 beta · 2026</div>
 
     <div class="asec">
       <h4>👨‍🔬 Developed By</h4>
@@ -527,6 +528,12 @@
         <span class="atag">GeoJSON</span>
         <span class="atag">IIT Bombay</span>
       </div>
+    </div>
+
+    <div class="asec">
+      <h4>🧪 CropView Lab (beta)</h4>
+      <p style="margin-bottom:8px">Measure green cover, leaf area index and plant height with this phone. New in v3.8 and not yet checked in the field, so compare with a ruler or canopy analyser first.</p>
+      <a href="https://somdeepkundu.github.io/cropview-v3/lab/" target="_blank" rel="noopener" style="display:inline-block;font-family:var(--mono);font-size:11px;color:var(--amber);text-decoration:none;border:1px solid var(--amber);border-radius:20px;padding:8px 18px;background:var(--surface2)">🧪 Open CropView Lab (beta) ↗</a>
     </div>
 
     <div class="asec">
@@ -582,7 +589,7 @@
 
   <!-- HEADER -->
 <div id="header">
-  <div class="logo">CROP<span>VIEW</span> <span style="color:var(--green)">v3.7</span><span class="proj" id="hproj">—</span></div>
+  <div class="logo">CROP<span>VIEW</span> <span style="color:var(--green)">v3.8β</span><span class="proj" id="hproj">—</span></div>
   <div id="hdr-right">
     <span id="cap-badge">0 cap</span>
     <div id="gps-btn" onclick="openGPS()" style="font-family:var(--mono);font-size:10px;color:var(--muted);background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 10px;cursor:pointer;transition:all .2s">📡 GPS</div>
@@ -960,7 +967,7 @@ function startProject(){
    browser pick another one (ultra-wide), which would silently make hfov and
    every footprint wrong. So the std request chooses the lens, and the other
    levels ask for that same lens by id. */
-const APP_V='3.7.0';
+const APP_V='3.8.0-beta';
 const QUAL={
   std:{w:1920,h:1080,jpg:.85,say:'Standard quality'},
   med:{w:2560,h:1440,jpg:.9, say:'Medium quality'},
